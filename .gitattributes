@@ -1,0 +1,5 @@
+# Force LF for scripts executed by bash (Git Bash / Linux CI break on CRLF).
+gradlew   text eol=lf
+*.sh      text eol=lf
+*.bat     text eol=crlf
+*.jar     binary

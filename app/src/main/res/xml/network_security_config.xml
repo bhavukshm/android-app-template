@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  core/network: Network Security Config (Android 7+). Controls OUTBOUND client traffic only;
+  it does not affect the embedded webhook server receiving requests.
+
+  Policy: HTTPS everywhere (base-config), cleartext HTTP allowed only for local/LAN hosts.
+
+  IMPORTANT LIMITATION: <domain> matches hostnames or exact IP literals. Android does NOT support
+  CIDR ranges or IP wildcards (no "192.168.*"). So we list:
+    * common router / gateway IPs (OpenWrt default is 192.168.1.1),
+    * loopback + the emulator host alias,
+    * the ".lan" / ".local" / ".home.arpa" suffixes (e.g. http://openwrt.lan) via includeSubdomains.
+  ADD YOUR OWN device IPs below. If you truly need every private IP, the pragmatic option is
+  cleartextTrafficPermitted="true" on base-config (weaker: it also allows public HTTP).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- Loopback (used by the in-app "send test webhook" button) + emulator's host machine -->
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+
+        <!-- Common router / gateway addresses -->
+        <domain includeSubdomains="false">192.168.1.1</domain>
+        <domain includeSubdomains="false">192.168.0.1</domain>
+        <domain includeSubdomains="false">192.168.8.1</domain>
+        <domain includeSubdomains="false">192.168.100.1</domain>
+        <domain includeSubdomains="false">10.0.0.1</domain>
+        <domain includeSubdomains="false">10.0.0.138</domain>
+        <domain includeSubdomains="false">10.1.1.1</domain>
+
+        <!-- LAN / mDNS hostnames: openwrt.lan, nas.local, router.home.arpa ... -->
+        <domain includeSubdomains="true">lan</domain>
+        <domain includeSubdomains="true">local</domain>
+        <domain includeSubdomains="true">home.arpa</domain>
+    </domain-config>
+</network-security-config>

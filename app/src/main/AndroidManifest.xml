@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AndroidManifest.xml — permissions, components, and app-level config.
+  The package name is NOT set here anymore; it comes from `namespace` in app/build.gradle.kts.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- core/network: outbound HTTP(S), plus reading the device LAN IP for display. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- core/notifications: runtime permission since Android 13 (requested from Compose). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- core/webhook: foreground service + the type-specific permission required on Android 14+. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <application
+        android:name=".demo.TemplateApp"
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Template"
+        tools:targetApi="35">
+
+        <activity
+            android:name=".demo.MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          core/webhook/WebhookService hosts the LAN Ktor server + remote SSE/WebSocket listener.
+          Android 14 requires foregroundServiceType. "specialUse" fits a long-running local server
+          (dataSync is capped at 6h/day on Android 15; connectedDevice needs extra permissions).
+          PROPERTY_SPECIAL_USE_FGS_SUBTYPE explains the use case to Play review.
+        -->
+        <service
+            android:name=".core.webhook.WebhookService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Local HTTP webhook receiver that turns LAN/remote events into user notifications" />
+        </service>
+    </application>
+</manifest>

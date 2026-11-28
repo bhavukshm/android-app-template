@@ -1,0 +1,22 @@
+# Gradle / build output
+.gradle/
+build/
+**/build/
+.kotlin/
+dist/
+
+# Local machine config (contains sdk.dir)
+local.properties
+
+# IDEs
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Signing material - never commit keystores
+*.jks
+*.keystore
+keystore.properties

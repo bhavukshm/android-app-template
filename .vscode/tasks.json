@@ -1,0 +1,80 @@
+{
+  // VS Code tasks: Ctrl+Shift+P -> "Tasks: Run Task", or Ctrl+Shift+B for the default build task.
+  // On Windows these run in Git Bash (NOT C:\Windows\System32\bash.exe, which is WSL).
+  //
+  // The problemMatcher parses Kotlin compiler output such as
+  //   e: file:///C:/proj/app/src/main/java/.../File.kt:12:5 Unresolved reference 'foo'.
+  // so errors show up in the Problems panel and are clickable.
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "windows": {
+    "options": {
+      "shell": {
+        "executable": "C:\\Program Files\\Git\\bin\\bash.exe",
+        "args": ["-c"]
+      }
+    }
+  },
+  "tasks": [
+    {
+      "label": "Validate (fast: compile only)",
+      "type": "shell",
+      "command": "bash scripts/validate.sh --fast",
+      "group": { "kind": "test", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": [
+        {
+          "owner": "kotlin",
+          "severity": "error",
+          "fileLocation": "absolute",
+          "pattern": { "regexp": "^e: file:///?([A-Za-z]:/.+?|/.+?):(\\d+):(\\d+) (.*)$", "file": 1, "line": 2, "column": 3, "message": 4 }
+        },
+        {
+          "owner": "kotlin",
+          "severity": "warning",
+          "fileLocation": "absolute",
+          "pattern": { "regexp": "^w: file:///?([A-Za-z]:/.+?|/.+?):(\\d+):(\\d+) (.*)$", "file": 1, "line": 2, "column": 3, "message": 4 }
+        }
+      ]
+    },
+    {
+      "label": "Validate (full: compile + lint + unit tests)",
+      "type": "shell",
+      "command": "bash scripts/validate.sh",
+      "group": "test",
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": [
+        {
+          "owner": "kotlin",
+          "severity": "error",
+          "fileLocation": "absolute",
+          "pattern": { "regexp": "^e: file:///?([A-Za-z]:/.+?|/.+?):(\\d+):(\\d+) (.*)$", "file": 1, "line": 2, "column": 3, "message": 4 }
+        }
+      ]
+    },
+    {
+      "label": "Build APKs (debug + release -> dist/)",
+      "type": "shell",
+      "command": "bash scripts/build.sh",
+      "group": { "kind": "build", "isDefault": true },
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+      "problemMatcher": [
+        {
+          "owner": "kotlin",
+          "severity": "error",
+          "fileLocation": "absolute",
+          "pattern": { "regexp": "^e: file:///?([A-Za-z]:/.+?|/.+?):(\\d+):(\\d+) (.*)$", "file": 1, "line": 2, "column": 3, "message": 4 }
+        }
+      ]
+    },
+    {
+      "label": "Install & launch debug APK (adb)",
+      "type": "shell",
+      "command": "./gradlew installDebug && adb shell am start -n com.example.template/.demo.MainActivity",
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}
